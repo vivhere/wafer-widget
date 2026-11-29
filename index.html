@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSACO: Explore the Semiconductor Wafer</title>
+</head>
+<body style="margin:0; padding:32px 16px; background:#06080D;">
+
+<!-- =====================================================================
+  SSACO.ORG SEMICONDUCTOR WAFER MAP (COPY FROM <style> TO </script> FOR SQUARESPACE)
+  Self-Contained HTML + CSS + Vanilla JS (CrystalizedBall + TiltedCard + StarBorder)
+====================================================================== -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  @property --star-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .ssa-wafer-wrap {
+    --ink: #F4F7FB;
+    --ink-2: #A6B0C3;
+    --ink-3: #6C778D;
+    --line: rgba(255, 255, 255, 0.11);
+    --bg: #0B0F17;
+    --bg-soft: #111724;
+    --active-accent: #38BDF8;
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 0 48px;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ssa-wafer-wrap * {
+    box-sizing: border-box;
+  }
+
+  .ssa-w-radio {
+    display: none !important;
+  }
+
+  /* Dark Obsidian Cleanroom Sheet */
+  .ssa-wafer-shell {
+    background: radial-gradient(circle at 50% 0%, #131B2B 0%, var(--bg) 55%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 48px 52px 56px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Header */
+  .ssa-wafer-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 44px;
+  }
+  .ssa-wafer-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: clamp(36px, 4.4vw, 52px);
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-transform: none !important;
+    margin: 0 0 10px 0;
+  }
+  .ssa-wafer-sub {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink-2);
+    max-width: 640px;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* Legend */
+  .ssa-wafer-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .ssa-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ssa-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-block;
+  }
+
+  /* Vertical Stage */
+  .ssa-wafer-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 42px;
+  }
+
+  .ssa-wafer-col {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 300mm Silicon Wafer — CrystalizedBall Plasma Orb */
+  .ssa-wafer-circle {
+    width: min(720px, 100%);
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: #070A12;
+    box-shadow:
+      0 0 70px rgba(56, 189, 248, 0.18),
+      inset 0 0 0 10px rgba(255, 255, 255, 0.04),
+      inset 0 0 0 11px rgba(255, 255, 255, 0.1),
+      inset 0 0 60px rgba(56, 189, 248, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9.5%;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.45s ease;
+  }
+
+  /* Canvas layer for CrystalizedBall effect */
+  .ssa-orb-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Subtle glass rim highlight over orb */
+  .ssa-wafer-circle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.12) 0%, transparent 48%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .ssa-wafer-notch {
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 11px;
+    background: var(--bg);
+    border-top: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-left: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 11px 11px 0 0;
+    z-index: 4;
+  }
+
+  /* 5x4 Wafer Grid */
+  .ssa-wafer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    height: 76%;
+    position: relative;
+    z-index: 3;
+    perspective: 1100px;
+  }
+
+  /* TiltedCard 3D Die Tile */
+  .ssa-wafer-die {
+    --die-accent: #38BDF8;
+    --die-bg: rgba(15, 23, 38, 0.78);
+    --die-border: rgba(255, 255, 255, 0.16);
+    --gx: 50%;
+    --gy: 50%;
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    position: relative;
+    border: 1px solid var(--die-border);
+    border-radius: 12px;
+    background: var(--die-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transform-style: preserve-3d;
+    will-change: transform, box-shadow;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .ssa-wafer-die.is-tilting {
+    transition: border-color 0.2s ease, box-shadow 0.15s ease, background 0.2s ease;
+    z-index: 10;
+  }
+
+  /* Specular glare layer inside TiltedCard */
+  .ssa-die-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.06) 38%, transparent 72%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+  }
+  .ssa-wafer-die:hover .ssa-die-glare {
+    opacity: 1;
+  }
+
+  /* Parallax floating inner layer (TiltedCardLayer depth) */
+  .ssa-die-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateZ(24px);
+    pointer-events: none;
+  }
+
+  .ssa-die-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.82;
+    margin-top: 5px;
+  }
+
+  /* Luminous Dark-Mode Category Tones */
+  .ssa-wafer-die.tone-story {
+    --die-accent: #38BDF8;
+    --die-bg: rgba(14, 38, 61, 0.78);
+    --die-border: rgba(56, 189, 248, 0.45);
+    color: #E0F2FE;
+  }
+  .ssa-wafer-die.tone-story:hover {
+    border-color: #7DD3FC;
+    box-shadow: 0 14px 30px rgba(56, 189, 248, 0.28);
+  }
+
+  .ssa-wafer-die.tone-lab {
+    --die-accent: #F59E0B;
+    --die-bg: rgba(52, 36, 12, 0.78);
+    --die-border: rgba(245, 158, 11, 0.45);
+    color: #FEF3C7;
+  }
+  .ssa-wafer-die.tone-lab:hover {
+    border-color: #FCD34D;
+    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.26);
+  }
+
+  .ssa-wafer-die.tone-design {
+    --die-accent: #34D399;
+    --die-bg: rgba(13, 45, 36, 0.78);
+    --die-border: rgba(52, 211, 153, 0.45);
+    color: #D1FAE5;
+  }
+  .ssa-wafer-die.tone-design:hover {
+    border-color: #6EE7B7;
+    box-shadow: 0 14px 30px rgba(52, 211, 153, 0.26);
+  }
+
+  .ssa-wafer-die.tone-infra {
+    --die-accent: #A78BFA;
+    --die-bg: rgba(36, 26, 66, 0.78);
+    --die-border: rgba(167, 139, 250, 0.45);
+    color: #EDE9FE;
+  }
+  .ssa-wafer-die.tone-infra:hover {
+    border-color: #C4B5FD;
+    box-shadow: 0 14px 30px rgba(167, 139, 250, 0.28);
+  }
+
+  .ssa-wafer-die.tone-soon {
+    --die-accent: #94A3B8;
+    --die-bg: rgba(22, 28, 40, 0.62);
+    --die-border: rgba(148, 163, 184, 0.28);
+    border-style: dashed;
+    color: #94A3B8;
+    font-weight: 500;
+  }
+  .ssa-wafer-die.tone-soon:hover {
+    border-color: #CBD5E1;
+    color: #E2E8F0;
+    box-shadow: 0 12px 26px rgba(148, 163, 184, 0.2);
+  }
+
+  /* Active Selected Die */
+  #w-design:checked ~ .ssa-wafer-shell label[for="w-design"],
+  #w-mat:checked ~ .ssa-wafer-shell label[for="w-mat"],
+  #w-fab:checked ~ .ssa-wafer-shell label[for="w-fab"],
+  #w-pkg:checked ~ .ssa-wafer-shell label[for="w-pkg"],
+  #w-miner:checked ~ .ssa-wafer-shell label[for="w-miner"],
+  #w-school:checked ~ .ssa-wafer-shell label[for="w-school"],
+  #w-test:checked ~ .ssa-wafer-shell label[for="w-test"],
+  #w-equip:checked ~ .ssa-wafer-shell label[for="w-equip"],
+  #w-apps:checked ~ .ssa-wafer-shell label[for="w-apps"],
+  #w-sales:checked ~ .ssa-wafer-shell label[for="w-sales"],
+  #w-res:checked ~ .ssa-wafer-shell label[for="w-res"],
+  #w-soon-1:checked ~ .ssa-wafer-shell label[for="w-soon-1"],
+  #w-soon-2:checked ~ .ssa-wafer-shell label[for="w-soon-2"],
+  #w-soon-3:checked ~ .ssa-wafer-shell label[for="w-soon-3"],
+  #w-soon-4:checked ~ .ssa-wafer-shell label[for="w-soon-4"],
+  #w-soon-5:checked ~ .ssa-wafer-shell label[for="w-soon-5"] {
+    background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08)) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #FFFFFF !important;
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.18),
+      0 14px 34px rgba(0, 0, 0, 0.55),
+      0 0 26px var(--die-accent) !important;
+  }
+
+  .ssa-wafer-caption {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-top: 20px;
+  }
+
+  /* Editorial Detail Panel Below Wafer */
+  .ssa-detail-col {
+    width: 100%;
+    max-width: 740px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+  }
+
+  .ssa-wafer-detail {
+    display: none;
+    text-align: left;
+  }
+
+  #w-design:checked ~ .ssa-wafer-shell .ssa-detail-design,
+  #w-mat:checked ~ .ssa-wafer-shell .ssa-detail-mat,
+  #w-fab:checked ~ .ssa-wafer-shell .ssa-detail-fab,
+  #w-pkg:checked ~ .ssa-wafer-shell .ssa-detail-pkg,
+  #w-miner:checked ~ .ssa-wafer-shell .ssa-detail-miner,
+  #w-school:checked ~ .ssa-wafer-shell .ssa-detail-school,
+  #w-test:checked ~ .ssa-wafer-shell .ssa-detail-test,
+  #w-equip:checked ~ .ssa-wafer-shell .ssa-detail-equip,
+  #w-apps:checked ~ .ssa-wafer-shell .ssa-detail-apps,
+  #w-sales:checked ~ .ssa-wafer-shell .ssa-detail-sales,
+  #w-res:checked ~ .ssa-wafer-shell .ssa-detail-res,
+  #w-soon-1:checked ~ .ssa-wafer-shell .ssa-detail-soon,
+  #w-soon-2:checked ~ .ssa-wafer-shell .ssa-detail-soon,
+  #w-soon-3:checked ~ .ssa-wafer-shell .ssa-detail-soon,
+  #w-soon-4:checked ~ .ssa-wafer-shell .ssa-detail-soon,
+  #w-soon-5:checked ~ .ssa-wafer-shell .ssa-detail-soon {
+    display: block;
+    animation: ssaFadeIn 0.25s ease;
+  }
+
+  @keyframes ssaFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ssa-detail-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+  }
+  .ssa-detail-tag.tag-story  { color: #38BDF8; }
+  .ssa-detail-tag.tag-design { color: #34D399; }
+  .ssa-detail-tag.tag-lab    { color: #F59E0B; }
+  .ssa-detail-tag.tag-infra  { color: #A78BFA; }
+
+  .ssa-detail-heading {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 14px 0;
+    line-height: 1.2;
+    text-transform: none !important;
+  }
+  .ssa-detail-desc {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink-2);
+    margin: 0 0 28px 0;
+    line-height: 1.65;
+  }
+
+  /* StarBorder Animated Button */
+  @keyframes starOrbit {
+    from { --star-angle: 0deg; }
+    to   { --star-angle: 360deg; }
+  }
+
+  .ssa-star-btn {
+    --btn-color: #38BDF8;
+    --btn-trail: #FFFFFF;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px;
+    border-radius: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    background: conic-gradient(
+      from var(--star-angle),
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.08) 68%,
+      var(--btn-color) 86%,
+      var(--btn-trail) 98%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    animation: starOrbit 4s linear infinite;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--btn-color) 32%, transparent);
+    transition: transform 0.16s ease, box-shadow 0.25s ease;
+  }
+
+  .ssa-star-btn:hover {
+    animation-duration: 1.35s;
+    box-shadow: 0 0 32px color-mix(in srgb, var(--btn-color) 55%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .ssa-star-btn:active {
+    transform: scale(0.97);
+  }
+
+  .ssa-star-btn.is-pulsing {
+    box-shadow: 0 0 46px color-mix(in srgb, var(--btn-color) 85%, white);
+  }
+
+  .ssa-star-btn-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0D121E;
+    color: #FFFFFF;
+    padding: 14px 28px;
+    border-radius: 10.5px;
+    font-size: 15.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: background 0.2s ease;
+  }
+
+  .ssa-star-btn:hover .ssa-star-btn-inner {
+    background: #131B2D;
+  }
+
+  /* Responsive */
+  @media (max-width: 760px) {
+    .ssa-wafer-shell {
+      padding: 28px 20px 36px;
+    }
+    .ssa-detail-col {
+      padding: 26px 24px;
+    }
+    .ssa-wafer-circle {
+      padding: 8.5%;
+    }
+    .ssa-wafer-grid {
+      gap: 6px;
+      height: 78%;
+    }
+    .ssa-wafer-die {
+      font-size: 10.5px;
+      padding: 4px 2px;
+      border-radius: 8px;
+    }
+    .ssa-die-note {
+      font-size: 8.5px;
+    }
+  }
+  @media (max-width: 480px) {
+    .ssa-die-note {
+      display: none;
+    }
+    .ssa-wafer-die {
+      font-size: 9.5px;
+    }
+  }
+</style>
+
+<div class="ssa-wafer-wrap" id="ssa-wafer-root">
+  <!-- State Radios -->
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-design" data-color="#34D399">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-mat" data-color="#34D399">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-fab" data-color="#38BDF8" checked>
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-pkg" data-color="#A78BFA">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-miner" data-color="#F59E0B">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-school" data-color="#F59E0B">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-test" data-color="#A78BFA">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-equip" data-color="#A78BFA">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-apps" data-color="#A78BFA">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-sales" data-color="#38BDF8">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-res" data-color="#A78BFA">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-soon-1" data-color="#94A3B8">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-soon-2" data-color="#94A3B8">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-soon-3" data-color="#94A3B8">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-soon-4" data-color="#94A3B8">
+  <input class="ssa-w-radio" type="radio" name="ssa-wafer" id="w-soon-5" data-color="#94A3B8">
+
+  <div class="ssa-wafer-shell">
+    <!-- Top Header -->
+    <div class="ssa-wafer-header">
+      <div>
+        <h2 class="ssa-wafer-title">Explore the semiconductor wafer</h2>
+        <p class="ssa-wafer-sub">Select any die on the wafer to browse roles, student labs, and open slots.</p>
+      </div>
+
+      <div class="ssa-wafer-legend">
+        <span class="ssa-legend-item"><span class="ssa-swatch" style="background:#38BDF8;border-color:#7DD3FC;"></span>Live stories</span>
+        <span class="ssa-legend-item"><span class="ssa-swatch" style="background:#F59E0B;border-color:#FCD34D;"></span>Games &amp; school</span>
+        <span class="ssa-legend-item"><span class="ssa-swatch" style="background:#34D399;border-color:#6EE7B7;"></span>Design &amp; materials</span>
+        <span class="ssa-legend-item"><span class="ssa-swatch" style="background:#A78BFA;border-color:#C4B5FD;"></span>Pkg, test &amp; R&amp;D</span>
+        <span class="ssa-legend-item"><span class="ssa-swatch" style="background:transparent;border-style:dashed;border-color:#94A3B8;"></span>Coming soon</span>
+      </div>
+    </div>
+
+    <!-- Main Stage -->
+    <div class="ssa-wafer-stage">
+      <!-- 300mm Plasma Wafer -->
+      <div class="ssa-wafer-col">
+        <div class="ssa-wafer-circle" id="ssa-wafer-orb">
+          <canvas class="ssa-orb-canvas" id="ssa-orb-canvas"></canvas>
+
+          <div class="ssa-wafer-grid">
+            <!-- Row 1 (3 Inner Dies) -->
+            <div></div>
+            <label class="ssa-wafer-die tone-design" for="w-design">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Design</span><span class="ssa-die-note">8 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-design" for="w-mat">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Materials</span><span class="ssa-die-note">5 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-story" for="w-fab">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Fab</span><span class="ssa-die-note">Story</span></span>
+            </label>
+            <div></div>
+
+            <!-- Row 2 (5 Center Dies) -->
+            <label class="ssa-wafer-die tone-infra" for="w-pkg">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Packaging</span><span class="ssa-die-note">5 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-lab" for="w-miner">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Urban Miner</span><span class="ssa-die-note">Game</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-lab" for="w-school">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Gr. 10&ndash;12</span><span class="ssa-die-note">School</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-infra" for="w-test">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Testing</span><span class="ssa-die-note">6 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-infra" for="w-equip">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Equipment</span><span class="ssa-die-note">5 roles</span></span>
+            </label>
+
+            <!-- Row 3 (5 Center Dies) -->
+            <label class="ssa-wafer-die tone-infra" for="w-apps">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Apps</span><span class="ssa-die-note">5 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-story" for="w-sales">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Sales</span><span class="ssa-die-note">Story</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-infra" for="w-res">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Research</span><span class="ssa-die-note">6 roles</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-soon" for="w-soon-1">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Coming soon</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-soon" for="w-soon-2">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Coming soon</span></span>
+            </label>
+
+            <!-- Row 4 (3 Bottom Dies) -->
+            <div></div>
+            <label class="ssa-wafer-die tone-soon" for="w-soon-3">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Coming soon</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-soon" for="w-soon-4">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Coming soon</span></span>
+            </label>
+            <label class="ssa-wafer-die tone-soon" for="w-soon-5">
+              <span class="ssa-die-glare"></span>
+              <span class="ssa-die-inner"><span>Coming soon</span></span>
+            </label>
+            <div></div>
+          </div>
+
+          <div class="ssa-wafer-notch"></div>
+        </div>
+
+        <div class="ssa-wafer-caption">300MM SILICON WAFER MAP</div>
+      </div>
+
+      <!-- Detail Panel -->
+      <div class="ssa-detail-col">
+        <div class="ssa-wafer-detail ssa-detail-design">
+          <div class="ssa-detail-tag tag-design">Design &amp; Materials</div>
+          <h3 class="ssa-detail-heading">Semiconductor Design (8 roles)</h3>
+          <p class="ssa-detail-desc">RTL, digital, analog, physical design, verification, DFT, FPGA, and EDA tool roles across chip architecture.</p>
+          <a class="ssa-star-btn" style="--btn-color:#34D399;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-mat">
+          <div class="ssa-detail-tag tag-design">Design &amp; Materials</div>
+          <h3 class="ssa-detail-heading">Raw Materials (5 roles)</h3>
+          <p class="ssa-detail-desc">Engineers behind silicon ingots, wafer substrates, specialty process gases, and photoresists.</p>
+          <a class="ssa-star-btn" style="--btn-color:#34D399;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-fab">
+          <div class="ssa-detail-tag tag-story">Live Silicon Story</div>
+          <h3 class="ssa-detail-heading">Manufacturing &amp; Fabrication (6 roles)</h3>
+          <p class="ssa-detail-desc">Cleanroom manufacturing and wafer fab roles. Includes a live story with Noah Willis, Equipment Engineer at TSMC.</p>
+          <a class="ssa-star-btn" style="--btn-color:#38BDF8;" href="https://ssaco.org/silicon-stories#noah-story" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Read Noah&rsquo;s story &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-pkg">
+          <div class="ssa-detail-tag tag-infra">Packaging, Test &amp; R&amp;D</div>
+          <h3 class="ssa-detail-heading">Packaging &amp; Assembly (5 roles)</h3>
+          <p class="ssa-detail-desc">How finished silicon dies come together through 2.5D/3D chiplets, interposers, flip-chip assembly, and thermal design.</p>
+          <a class="ssa-star-btn" style="--btn-color:#A78BFA;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-miner">
+          <div class="ssa-detail-tag tag-lab">Interactive Game Lab</div>
+          <h3 class="ssa-detail-heading">The Urban Miner</h3>
+          <p class="ssa-detail-desc">A 5-stage hands-on game covering identification, perception, digital logic, actuation, and resource recovery.</p>
+          <a class="ssa-star-btn" style="--btn-color:#F59E0B;" href="https://ssaco.org/learning-lab" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Open game concept &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-school">
+          <div class="ssa-detail-tag tag-lab">School Curriculum</div>
+          <h3 class="ssa-detail-heading">Grades 10&ndash;12 Modules</h3>
+          <p class="ssa-detail-desc">Structured classroom units: Grade 10 awareness, Grade 11 diodes and logic, and Grade 12 IC architecture.</p>
+          <a class="ssa-star-btn" style="--btn-color:#F59E0B;" href="https://ssaco.org/learning-lab" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">View school modules &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-test">
+          <div class="ssa-detail-tag tag-infra">Packaging, Test &amp; R&amp;D</div>
+          <h3 class="ssa-detail-heading">Testing &amp; Validation (6 roles)</h3>
+          <p class="ssa-detail-desc">Automated test equipment, post-silicon validation, and reliability screening used to verify working chips.</p>
+          <a class="ssa-star-btn" style="--btn-color:#A78BFA;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-equip">
+          <div class="ssa-detail-tag tag-infra">Packaging, Test &amp; R&amp;D</div>
+          <h3 class="ssa-detail-heading">Equipment &amp; Infrastructure (5 roles)</h3>
+          <p class="ssa-detail-desc">Teams building lithography and etch machinery, cleanroom automation, data systems, and sub-fab infrastructure.</p>
+          <a class="ssa-star-btn" style="--btn-color:#A78BFA;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-apps">
+          <div class="ssa-detail-tag tag-infra">Packaging, Test &amp; R&amp;D</div>
+          <h3 class="ssa-detail-heading">Applications &amp; Support (5 roles)</h3>
+          <p class="ssa-detail-desc">Reference boards, schematic reviews, and hands-on field debugging to integrate silicon into real products.</p>
+          <a class="ssa-star-btn" style="--btn-color:#A78BFA;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-sales">
+          <div class="ssa-detail-tag tag-story">Live Silicon Story</div>
+          <h3 class="ssa-detail-heading">Sales &amp; Business (5 roles)</h3>
+          <p class="ssa-detail-desc">Technical sales and customer strategy roles. Includes a live story with Sunny, Technical Sales Engineer at Texas Instruments.</p>
+          <a class="ssa-star-btn" style="--btn-color:#38BDF8;" href="https://ssaco.org/silicon-stories#sunny-story" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Read Sunny&rsquo;s story &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-res">
+          <div class="ssa-detail-tag tag-infra">Packaging, Test &amp; R&amp;D</div>
+          <h3 class="ssa-detail-heading">Research &amp; Emerging Tech (6 roles)</h3>
+          <p class="ssa-detail-desc">Next-generation devices, silicon photonics, MEMS sensors, and quantum hardware research.</p>
+          <a class="ssa-star-btn" style="--btn-color:#A78BFA;" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Explore ecosystem &rarr;</span>
+          </a>
+        </div>
+
+        <div class="ssa-wafer-detail ssa-detail-soon">
+          <div class="ssa-detail-tag">Coming soon</div>
+          <h3 class="ssa-detail-heading">Help us fill this wafer</h3>
+          <p class="ssa-detail-desc">We are adding new engineer stories, student labs, and domain guides to these open slots. Have a role you want covered or a story to share?</p>
+          <a class="ssa-star-btn" style="--btn-color:#94A3B8;" href="https://ssaco.org/contact" target="_blank" rel="noopener">
+            <span class="ssa-star-btn-inner">Suggest a story &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('ssa-wafer-root');
+  if (!root) return;
+
+  /* -------------------------------------------------------------
+     1. TILTED CARD 3D EFFECT FOR WAFER DIES
+     (rotateAmplitude: 12, scaleOnHover: 1.06, glare: 0.5)
+  ------------------------------------------------------------- */
+  const dies = root.querySelectorAll('.ssa-wafer-die');
+  dies.forEach((die) => {
+    die.addEventListener('pointermove', (e) => {
+      const rect = die.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 24; // ±12 deg
+      const ry = (px - 0.5) * 24; // ±12 deg
+
+      die.classList.add('is-tilting');
+      die.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+      die.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+      die.style.transform = `perspective(600px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.06, 1.06, 1.06)`;
+    });
+
+    die.addEventListener('pointerleave', () => {
+      die.classList.remove('is-tilting');
+      die.style.transform = '';
+    });
+  });
+
+  /* -------------------------------------------------------------
+     2. STARBORDER CLICK PULSE
+  ------------------------------------------------------------- */
+  root.querySelectorAll('.ssa-star-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.classList.add('is-pulsing');
+      setTimeout(() => btn.classList.remove('is-pulsing'), 300);
+    });
+  });
+
+  /* -------------------------------------------------------------
+     3. CRYSTALIZED BALL PLASMA ORB CANVAS
+     (6 crackling strands, rising square particles, cursor hover)
+  ------------------------------------------------------------- */
+  const orb = document.getElementById('ssa-wafer-orb');
+  const canvas = document.getElementById('ssa-orb-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  let currentRgb = hexToRgb('#38BDF8');
+  let targetRgb = hexToRgb('#38BDF8');
+
+  function updateOrbColor(hex) {
+    targetRgb = hexToRgb(hex);
+    orb.style.boxShadow =
+      `0 0 75px rgba(${targetRgb.r}, ${targetRgb.g}, ${targetRgb.b}, 0.24), ` +
+      `inset 0 0 0 10px rgba(255, 255, 255, 0.04), ` +
+      `inset 0 0 0 11px rgba(255, 255, 255, 0.1), ` +
+      `inset 0 0 65px rgba(${targetRgb.r}, ${targetRgb.g}, ${targetRgb.b}, 0.24)`;
+  }
+
+  root.querySelectorAll('.ssa-w-radio').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked && radio.dataset.color) {
+        updateOrbColor(radio.dataset.color);
+      }
+    });
+  });
+
+  let width = 0, height = 0, dpr = 1;
+  function resize() {
+    const rect = orb.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Cursor interaction (hoverStrength: 0.7)
+  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+  orb.addEventListener('pointermove', (e) => {
+    const rect = orb.getBoundingClientRect();
+    pointer.tx = (e.clientX - rect.left) / rect.width;
+    pointer.ty = (e.clientY - rect.top) / rect.height;
+  });
+  orb.addEventListener('pointerleave', () => {
+    pointer.tx = 0.5;
+    pointer.ty = 0.5;
+  });
+
+  // Rising square micro-particles (particleShape="square", motion="rise")
+  const PARTICLE_COUNT = 190;
+  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    size: 1.5 + Math.random() * 3.2,
+    speed: 0.00045 + Math.random() * 0.0012,
+    swayAmp: 0.006 + Math.random() * 0.016,
+    swayFreq: 0.8 + Math.random() * 1.8,
+    phase: Math.random() * Math.PI * 2,
+    depth: 0.4 + Math.random() * 0.6
+  }));
+
+  let time = 0;
+  function animate() {
+    time += 0.016;
+
+    // Smooth color lerp
+    currentRgb.r += (targetRgb.r - currentRgb.r) * 0.06;
+    currentRgb.g += (targetRgb.g - currentRgb.g) * 0.06;
+    currentRgb.b += (targetRgb.b - currentRgb.b) * 0.06;
+
+    pointer.x += (pointer.tx - pointer.x) * 0.08;
+    pointer.y += (pointer.ty - pointer.y) * 0.08;
+
+    const r = Math.round(currentRgb.r);
+    const g = Math.round(currentRgb.g);
+    const b = Math.round(currentRgb.b);
+
+    const cx = width * 0.5 + (pointer.x - 0.5) * width * 0.14;
+    const cy = height * 0.5 + (pointer.y - 0.5) * height * 0.14;
+    const radius = Math.min(width, height) * 0.5;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Plasma haze & inner core glow
+    const haze = ctx.createRadialGradient(cx, cy, radius * 0.05, width * 0.5, height * 0.5, radius);
+    haze.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.42)`);
+    haze.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, 0.18)`);
+    haze.addColorStop(0.78, `rgba(${r}, ${g}, ${b}, 0.06)`);
+    haze.addColorStop(1, 'rgba(7, 10, 18, 0.92)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, width, height);
+
+    // 2. 6 Crackling plasma strands
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const STRANDS = 6;
+    for (let s = 0; s < STRANDS; s++) {
+      const baseAngle = (s / STRANDS) * Math.PI * 2 + time * (0.28 + (s % 2) * 0.12);
+      const endX = width * 0.5 + Math.cos(baseAngle) * radius * 0.94;
+      const endY = height * 0.5 + Math.sin(baseAngle) * radius * 0.94;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      const segments = 10;
+      for (let i = 1; i <= segments; i++) {
+        const t = i / segments;
+        const px = cx + (endX - cx) * t;
+        const py = cy + (endY - cy) * t;
+        const crackle = Math.sin(t * 9 + time * 4.5 + s * 2.1) * (1 - Math.abs(t - 0.5) * 1.4) * (radius * 0.11);
+        const nx = -Math.sin(baseAngle);
+        const ny = Math.cos(baseAngle);
+        ctx.lineTo(px + nx * crackle, py + ny * crackle);
+      }
+
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.24)`;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 255, 255, 0.38)`;
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+    }
+
+    // 3. Rising square particles with twinkle & sway
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.y -= p.speed * p.depth;
+      if (p.y < -0.04) {
+        p.y = 1.04;
+        p.x = Math.random();
+      }
+
+      const sx = (p.x + Math.sin(time * p.swayFreq + p.phase) * p.swayAmp) * width;
+      const sy = p.y * height;
+      const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + p.phase));
+      const alpha = twinkle * p.depth * 0.72;
+
+      ctx.fillStyle = i % 4 === 0
+        ? `rgba(255, 255, 255, ${alpha.toFixed(2)})`
+        : `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+      ctx.fillRect(sx, sy, p.size, p.size);
+    }
+
+    ctx.restore();
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
+
+</body>
+</html>
